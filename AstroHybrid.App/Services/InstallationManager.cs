@@ -61,7 +61,7 @@ namespace AstroHybrid.App.Services
                 state.InstallSizeBytes = await Task.Run(() => GetDirectorySize(state.InstallPath));
                 if (state.Manifest == null)
                 {
-                    var exePath = Path.Combine(installPath, "AstroBot.exe");
+                    var exePath = Path.Combine(installPath, "AstroPlayroom.exe");
                     var installedAt = File.Exists(exePath) ? File.GetLastWriteTime(exePath) : (DateTime?)null;
                     state.Manifest = CreateManifest(_rootDirectory, state.GameDumpPath, state.GameVersion, state.GameTitleId, installedAt);
                     state.InstalledAt = state.Manifest.InstalledAt;
@@ -200,7 +200,7 @@ namespace AstroHybrid.App.Services
 
             var requiredFiles = new[]
             {
-                "AstroBot.exe",
+                "AstroPlayroom.exe",
                 "kyty_gpu.dll",
                 "astrohybrid_host.dll",
                 "u59-preset.cmd",

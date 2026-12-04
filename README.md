@@ -1,5 +1,7 @@
 # AstroPlayroom — ASTRO's PLAYROOM (2020) Native PC Port
 
+<a href="https://recomplauncher.com"><picture><source media="(prefers-color-scheme: dark)" srcset="https://recomplauncher.com/assets/press/launcher/badge-light.svg"><img alt="Get it on RecompLauncher" src="https://recomplauncher.com/assets/press/launcher/badge-dark.svg" height="48"></picture></a>
+
 **AstroPlayroom** is a dedicated standalone PC port & launcher for **ASTRO's PLAYROOM (2020, `PPSA01325`)**, forked from [AstroHybrid (`pcportastrobot`)](https://github.com/imnotsharingmyname/pcportastrobot). It reuses AstroHybrid's **AnyPS5** native x86-64 relinker and **KytyPS5** Vulkan hybrid graphics stack without modifying upstream AstroHybrid.
 
 > **Legal Notice:** No game files, assets, encryption keys, or Sony proprietary files are included in this repository or its releases. You must supply your own legally obtained decrypted PS5 dump, `.zar` archive, or PS5 fake package (`.pkg`, `.ffpfsc`, `.ffpfs`, `.ffpkg`, `.exfat`) of **ASTRO's PLAYROOM (`PPSA01325`)**. Not affiliated with Sony Interactive Entertainment, Team ASOBI, NVIDIA, AMD, or Intel.

@@ -250,7 +250,7 @@ namespace AstroHybrid.App.Services
             var runHybridPath = Path.Combine(_rootDirectory, "Build", "RunHybrid");
             var requiredFiles = new[]
             {
-                "AstroBot.exe",
+                "AstroPlayroom.exe",
                 "kyty_gpu.dll",
                 "astrohybrid_host.dll",
                 "u59-preset.cmd",

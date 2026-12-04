@@ -66,6 +66,19 @@ namespace AstroHybrid.App.Services
 
         public async Task<UpdateState> CheckForUpdatesAsync(bool forceCheck = false)
         {
+            if (Environment.GetEnvironmentVariable("RECOMPLAUNCHER") == "1")
+            {
+                var managed = new UpdateState
+                {
+                    CurrentVersion = GetCurrentVersion(),
+                    IsChecking = false,
+                    UpdateAvailable = false
+                };
+                StateChanged?.Invoke(managed);
+                StatusChanged?.Invoke("RecompLauncher keeps this up to date");
+                return managed;
+            }
+
             var state = new UpdateState
             {
                 CurrentVersion = GetCurrentVersion(),
@@ -185,6 +198,12 @@ namespace AstroHybrid.App.Services
 
         public async Task<bool> DownloadUpdateAsync(UpdateInfo updateInfo, IProgress<(double Progress, string Status)>? progress = null)
         {
+            if (Environment.GetEnvironmentVariable("RECOMPLAUNCHER") == "1")
+            {
+                StatusChanged?.Invoke("RecompLauncher keeps this up to date");
+                return false;
+            }
+
             var state = new UpdateState
             {
                 UpdateAvailable = true,

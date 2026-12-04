@@ -64,6 +64,11 @@ public sealed class UpdateService
     /// <summary>Newest applicable release, or null when this launcher is current.</summary>
     public async Task<UpdateInfo?> CheckAsync()
     {
+        if (Environment.GetEnvironmentVariable("RECOMPLAUNCHER") == "1")
+        {
+            return null;
+        }
+
         var releases = await Http.GetFromJsonAsync<List<Release>>(ReleasesApi);
         if (releases is null)
         {
