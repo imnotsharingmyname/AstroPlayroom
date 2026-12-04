@@ -18,8 +18,8 @@ if (-not $InIsolatedProcess) {
 }
 
 $AppDir = (Resolve-Path -LiteralPath $AppDir).Path
-$exe = Join-Path $AppDir 'AstroHybrid.exe'
-$configPath = Join-Path $AppDir 'AstroHybrid.exe.config'
+$exe = Join-Path $AppDir 'AstroPlayroom.exe'
+$configPath = Join-Path $AppDir 'AstroPlayroom.exe.config'
 foreach ($requiredFile in $exe, $configPath) {
     if (-not (Test-Path -LiteralPath $requiredFile -PathType Leaf)) {
         throw "Managed dependency audit requires $requiredFile"

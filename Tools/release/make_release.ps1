@@ -20,9 +20,9 @@ New-Item -ItemType Directory -Force $run, (Join-Path $stage 'tools'), (Join-Path
 $app = Join-Path $root 'AstroHybrid.App\bin\Release'
 Get-ChildItem $app -File | Where-Object { $_.Extension -in '.exe', '.dll' } | Copy-Item -Destination $stage
 # The build's generated config: it carries the assembly binding redirects the app needs.
-$config = Join-Path $root 'AstroHybrid.App\obj\Release\AstroHybrid.exe.config'
+$config = Join-Path $root 'AstroHybrid.App\obj\Release\AstroPlayroom.exe.config'
 if (-not (Select-String -Path $config -Pattern 'bindingRedirect' -Quiet)) { throw 'generated config has no binding redirects' }
-Copy-Item $config (Join-Path $stage 'AstroHybrid.exe.config')
+Copy-Item $config (Join-Path $stage 'AstroPlayroom.exe.config')
 # 1.2.27 shipped a config redirecting System.Memory to 4.0.2.0 (ZstdSharp pulls System.Memory 4.6.0) next to
 # stale 4.0.1.2 DLLs left in bin\Release, so the app died at startup with FileLoadException 0x80131040.
 # Every redirect must point at exactly the assembly version of the DLL that ships beside it.
@@ -134,7 +134,7 @@ or PS5 fake package .pkg / .ffpfsc / .ffpfs / .ffpkg / .exfat). No game files ar
 
 1. Extract the zip into a new, empty folder with about 1 GB free (the game itself stays where your
    source is). To update an existing install, use the app's Update button or extract over that folder.
-2. Start AstroHybrid.exe. Select your dump folder, .zar, or .pkg and click Check source.
+2. Start AstroPlayroom.exe. Select your dump folder, .zar, or .pkg and click Check source.
    Setup relinks ASTRO's PLAYROOM for Windows in about 1 minute and only extracts the startup files
    it needs; your source is read in place and never modified.
 3. The app picks recommended settings for your PC once; change them on the Graphics and Controller pages.
@@ -160,7 +160,7 @@ $bad = Get-ChildItem $stage -Recurse -File | Where-Object {
     $_.Name -match '^Astro(Bot|Playroom).*\.exe$|\.elf$|\.guest\.prx$|eboot|param\.(json|sfo|sfx)$|slot\d+\.bin$' -or
     $_.FullName -match '\\(app0|_sd_mem|_trophy|_PipelineCache|_HangTrace)\\'
 }
-$bad = $bad | Where-Object { $_.Name -ne 'AstroBot Launcher.exe' }
+$bad = $bad | Where-Object { $_.Name -ne 'AstroBot Launcher.exe' -and -not ($_.Name -eq 'AstroPlayroom.exe' -and $_.FullName -notmatch '\\Build\\') }
 if ($bad) { $bad.FullName; throw 'game or session files found in the release' }
 
 # System and processor in the name, so launchers pick the file for the PC (RecompLauncher).

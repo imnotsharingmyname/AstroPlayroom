@@ -107,7 +107,7 @@ $source = Join-Path $work 'RumbleTest.cs'
 Set-Content -Path $source -Value $program -Encoding ASCII
 Get-ChildItem $release -Filter *.dll | Copy-Item -Destination $work
 # The app's own binding redirects (System.Runtime.CompilerServices.Unsafe and friends) must apply here too.
-Copy-Item (Join-Path $root 'AstroHybrid.App\obj\Release\AstroHybrid.exe.config') (Join-Path $work 'RumbleTest.exe.config')
+Copy-Item (Join-Path $root 'AstroHybrid.App\obj\Release\AstroPlayroom.exe.config') (Join-Path $work 'RumbleTest.exe.config')
 $refs = Get-ChildItem $release -Filter *.dll | ForEach-Object { "/r:$($_.FullName)" }
 & $roslyn /nologo /target:exe /langversion:latest /nullable:enable "/out:$work\RumbleTest.exe" `
     $refs `

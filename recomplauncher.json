@@ -9,13 +9,13 @@
     "check": { "file": "eboot.bin" }
   },
   "prepare": {
-    "program": ["AstroHybrid.exe"],
+    "program": ["AstroPlayroom.exe"],
     "args": ["--setup", "{game}"],
     "label": "Converting ASTRO's PLAYROOM for Windows from your dump",
     "done": ["{install}/Build/RunHybrid/AstroPlayroom.exe", "{install}/Build/RunHybrid/kyty_gpu.dll"]
   },
   "start": {
-    "program": ["AstroHybrid.exe"],
+    "program": ["AstroPlayroom.exe"],
     "args": ["--play"]
   },
   "config": [
