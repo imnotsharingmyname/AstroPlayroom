@@ -18,7 +18,7 @@ class RebuildSourceTests(unittest.TestCase):
         (path / "sce_module" / "module.prx").write_bytes(name)
         (path / "eboot.bin").write_bytes(name)
         (path / "sce_sys" / "param.json").write_text(
-            '{"titleId": "PPSA21567", "contentVersion": "01.019.000"}')
+            '{"titleId": "PPSA01325", "contentVersion": "01.905.000"}')
         return path
 
     def test_rebuild_replaces_links_and_preserves_original_dumps(self):
