@@ -1,18 +1,18 @@
 {
   "$schema": "https://recomplauncher.com/schema/recomplauncher.json",
   "format": 1,
-  "name": "Astro Bot (AstroHybrid)",
-  "repo": "imnotsharingmyname/pcportastrobot",
+  "name": "ASTRO's PLAYROOM (AstroPlayroom)",
+  "repo": "imnotsharingmyname/AstroPlayroom",
   "game": {
     "kind": "folder",
-    "label": "Your decrypted PS5 dump folder of Astro Bot, with eboot.bin, sce_sys and data (or app0.zar) inside (PPSA21567, v01.019.000 or v01.007.000).",
+    "label": "Your decrypted PS5 dump folder (or .pkg / .zar) of ASTRO's PLAYROOM, with eboot.bin, sce_sys and data inside (PPSA01325, v01.905.000).",
     "check": { "file": "eboot.bin" }
   },
   "prepare": {
     "program": ["AstroHybrid.exe"],
     "args": ["--setup", "{game}"],
-    "label": "Converting Astro Bot for Windows from your dump",
-    "done": ["{install}/Build/RunHybrid/AstroBot.exe", "{install}/Build/RunHybrid/kyty_gpu.dll"]
+    "label": "Converting ASTRO's PLAYROOM for Windows from your dump",
+    "done": ["{install}/Build/RunHybrid/AstroPlayroom.exe", "{install}/Build/RunHybrid/kyty_gpu.dll"]
   },
   "start": {
     "program": ["AstroHybrid.exe"],

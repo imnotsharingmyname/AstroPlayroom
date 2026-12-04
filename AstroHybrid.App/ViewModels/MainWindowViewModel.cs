@@ -254,7 +254,7 @@ namespace AstroHybrid.App.ViewModels
 
         // "Fund me" card in the sidebar and the "help the project" banner on the Overview page.
         public const string SupportUrl = "https://ko-fi.com/justhappyguy";
-        public const string ContributeUrl = "https://github.com/imnotsharingmyname/pcportastrobot";
+        public const string ContributeUrl = "https://github.com/imnotsharingmyname/AstroPlayroom";
         public ICommand OpenSupportCommand { get; }
         public ICommand OpenContributeCommand { get; }
 

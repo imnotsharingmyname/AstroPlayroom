@@ -196,7 +196,7 @@ namespace AstroHybrid.App.Services
             psi.EnvironmentVariables["KYTY_PIPELINE_LIST"] = listSetting;
             psi.EnvironmentVariables["KYTY_PIPELINE_LIST_CROSS"] = "1";
             psi.EnvironmentVariables["KYTY_PIPELINE_LIST_PREPARE"] = "1";
-            psi.EnvironmentVariables["ASTROHYBRID_CACHE_TITLE_ID"] = "PPSA21567";
+            psi.EnvironmentVariables["ASTROHYBRID_CACHE_TITLE_ID"] = "PPSA01325";
 
             using var process = new Process { StartInfo = psi, EnableRaisingEvents = true };
             var sawDone = false;
@@ -444,8 +444,7 @@ namespace AstroHybrid.App.Services
 
         internal Dictionary<string, string> BuildEnvironmentVariables(AppSettings settings, string? selectedGpuName, string? selectedGpuVendor)
         {
-            ApplyControllerPrompts(settings);
-
+            // Astro Bot (2024) BC7 controller-prompt atlas is not applied to ASTRO's PLAYROOM until Playroom's textures are mapped.
             var env = new Dictionary<string, string>();
 
             // Graphics card (issue #24): an explicit choice names the card, for kyty_gpu.dll (Kyty patch

@@ -24,7 +24,7 @@
     <!-- Home is deliberately minimal: the key art, the title and a few facts. Everything else lives on its own page. -->
     <Grid>
         <StackPanel VerticalAlignment="Bottom" HorizontalAlignment="Left" MaxWidth="560" Margin="0,0,0,8">
-            <TextBlock Text="ASTRO BOT" Style="{StaticResource HeroTitleStyle}" FontSize="64">
+            <TextBlock Text="ASTRO's PLAYROOM" Style="{StaticResource HeroTitleStyle}" FontSize="54">
                 <TextBlock.Effect>
                     <DropShadowEffect Color="Black" BlurRadius="24" ShadowDepth="0" Opacity="0.6"/>
                 </TextBlock.Effect>

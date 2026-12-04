@@ -284,7 +284,7 @@ namespace AstroHybrid.App.Services
 
         private Task GenerateInstallationManifestAsync(string gameDumpPath)
         {
-            var manifest = InstallationManager.CreateManifest(_rootDirectory, gameDumpPath, "01.019.000", "PPSA21567");
+            var manifest = InstallationManager.CreateManifest(_rootDirectory, gameDumpPath, "01.905.000", "PPSA01325");
             manifest.Files = GetInstalledFiles();
             InstallationManager.SaveManifest(_rootDirectory, manifest);
             return Task.CompletedTask;

@@ -22,8 +22,8 @@ ANYPS5 = ROOT / "Tools" / "AnyPS5"
 RUN = BUILD / "Run"
 RUN_HYBRID = BUILD / "RunHybrid"
 ELF_INPUT = BUILD / "elf-input"
-GAME = ROOT / "Game" / "PPSA21567-app"
-TITLE_ID = "PPSA21567"
+GAME = ROOT / "Game" / "PPSA01325-app"
+TITLE_ID = "PPSA01325"
 TESTED_VERSION = "01.019.000"
 
 

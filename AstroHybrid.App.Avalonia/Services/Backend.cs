@@ -157,7 +157,7 @@ public sealed class Backend
     public string Python { get; }
     public string RunDirectory => Path.Combine(Root, "Build", "Run");
     public string HybridDirectory => Path.Combine(Root, "Build", "RunHybrid");
-    public string DefaultGamePath => Path.Combine(Root, "Game", "PPSA21567-app");
+    public string DefaultGamePath => Path.Combine(Root, "Game", "PPSA01325-app");
     public string LogDirectory => Path.Combine(Root, "Logs");
 
     private Process? _game;
@@ -754,7 +754,7 @@ public sealed class Backend
     public string GameVersion => GameInfo.Version;
 
     /// <summary>Title id from the dump's sce_sys/param.json, or the tested id.</summary>
-    public string GameTitleId => GameInfo.TitleId.Length > 0 ? GameInfo.TitleId : "PPSA21567";
+    public string GameTitleId => GameInfo.TitleId.Length > 0 ? GameInfo.TitleId : "PPSA01325";
 
     public bool GameInfoAvailable => GameInfo.Version.Length > 0 || GameInfo.TitleId.Length > 0;
 

@@ -36,13 +36,10 @@ namespace AstroHybrid.App.Services
             "KYTY_PIPELINE_LIST", "KYTY_PIPELINE_LIST_CROSS", "KYTY_PIPELINE_LIST_PREPARE"
         };
 
-        public static string ListPath(string runHybrid) => Path.Combine(runHybrid, "PipelineLists", "PPSA21567.kyplst");
+        public static string ListPath(string runHybrid) => Path.Combine(runHybrid, "PipelineLists", "PPSA01325.kyplst");
 
-        // A pipeline list recorded with this port's own Kyty build (Tools\hybrid\record_pipeline_list.ps1). The shipped
-        // list was recorded by players on upstream Kyty int22: its shaders and compute pipelines are rebuilt here, but its
-        // graphics pipelines never match the ones this build creates (another revision describes their state
-        // differently), so on their own they leave every level's graphics pipelines to compile during play.
-        public const string HybridListFile = "PPSA21567.hybrid.kyplst";
+        // A pipeline list recorded with this port's own Kyty build (Tools\hybrid\record_pipeline_list.ps1).
+        public const string HybridListFile = "PPSA01325.hybrid.kyplst";
 
         public static string HybridListPath(string runHybrid) => Path.Combine(runHybrid, "PipelineLists", HybridListFile);
 
@@ -68,7 +65,7 @@ namespace AstroHybrid.App.Services
                 var path = Path.Combine(runHybrid, chosen);
                 return File.Exists(path) ? path : null;
             }
-            return new[] { "AstroBot-NonRT-SoftAssert.exe", "AstroBot-NonRT.exe", "AstroBot.exe" }
+            return new[] { "AstroPlayroom.exe" }
                 .Select(name => Path.Combine(runHybrid, name))
                 .FirstOrDefault(File.Exists);
         }

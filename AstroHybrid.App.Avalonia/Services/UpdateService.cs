@@ -29,7 +29,7 @@ public sealed record UpdateInfo(string Version, string Notes, UpdateAsset Asset)
 /// </summary>
 public sealed class UpdateService
 {
-    private const string ReleasesApi = "https://api.github.com/repos/imnotsharingmyname/pcportastrobot/releases";
+    private const string ReleasesApi = "https://api.github.com/repos/imnotsharingmyname/AstroPlayroom/releases";
     private const long MaxAssetBytes = 2L * 1024 * 1024 * 1024;
 
     /// <summary>Version compiled into this launcher; compared with the release tag.</summary>
@@ -40,7 +40,7 @@ public sealed class UpdateService
     private static HttpClient CreateClient()
     {
         var client = new HttpClient { Timeout = TimeSpan.FromSeconds(30) };
-        client.DefaultRequestHeaders.UserAgent.ParseAdd("AstroHybrid-Linux");
+        client.DefaultRequestHeaders.UserAgent.ParseAdd("AstroPlayroom-Linux");
         client.DefaultRequestHeaders.Accept.ParseAdd("application/vnd.github+json");
         return client;
     }
@@ -111,7 +111,7 @@ public sealed class UpdateService
         foreach (var asset in release.Assets)
         {
             var name = asset.Name.ToLowerInvariant();
-            if (!name.Contains("astrohybrid") || !name.Contains("linux"))
+            if (!name.Contains("astroplayroom") || !name.Contains("linux"))
             {
                 continue;
             }

@@ -15,7 +15,7 @@ on:
       version:
         description: "Package version string (e.g. 1.2.25)"
         required: false
-        default: "1.2.35"
+        default: "1.0.0"
 
 permissions:
   contents: write
@@ -225,7 +225,7 @@ jobs:
           test -f "$STAGE/Tools/AnyPS5/LICENSE"
           python3 -I "$STAGE/Tools/AnyPS5/tools/unwrap_self.py" --help
 
-          OUT="AstroBotPC-AstroHybrid-${VER}-Linux-x64.tar.gz"
+          OUT="AstroPlayroom-${VER}-Linux-x64.tar.gz"
           tar -C "$STAGE" -czf "$OUT" .
           ls -lh "$OUT"
           sha256sum "$OUT" | tee "${OUT}.sha256"

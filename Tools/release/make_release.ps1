@@ -10,7 +10,7 @@ param(
 )
 $ErrorActionPreference = 'Stop'
 $root = Split-Path (Split-Path $PSScriptRoot -Parent) -Parent
-$name = "AstroBotPC-AstroHybrid-$Version"
+$name = "AstroPlayroom-$Version"
 $stage = Join-Path $Out $name
 if (Test-Path $stage) { Remove-Item -Recurse -Force $stage }
 $run = Join-Path $stage 'Build\RunHybrid'
@@ -89,18 +89,18 @@ foreach ($f in 'nvngx_dlss.license.txt', 'streamline.license.txt', 'reflex.licen
     Copy-Item (Join-Path $src $f) $run
     Copy-Item (Join-Path $src $f) (Join-Path $stage 'licenses')
 }
-# The shader/pipeline list (keys only, no game code: pipelineList.h) is what the launcher's shader prep
-# and KYTY_PIPELINE_LIST precompile from on a fresh install. 1.2.25-1.2.29 shipped without it because
-# this copy was optional, and every new install then compiled its shaders during play (heavy stutter).
+# Ship any Playroom pipeline lists (PPSA01325*.kyplst) if present; never ship Astro Bot's PPSA21567 lists.
 $pl = Join-Path $src 'PipelineLists'
-$lists = @(Get-ChildItem $pl -Filter '*.kyplst' -File -ErrorAction SilentlyContinue)
-if (-not ($lists | Where-Object Name -eq 'PPSA21567.kyplst')) { throw "Build\RunHybrid\PipelineLists\PPSA21567.kyplst is missing: fresh installs would compile every shader during play" }
-New-Item -ItemType Directory -Force (Join-Path $run 'PipelineLists') | Out-Null
-$lists | Copy-Item -Destination (Join-Path $run 'PipelineLists')
-# The list recorded with this port's own build (Tools\hybrid\record_pipeline_list.ps1), kept in the repository: its
-# graphics pipelines are the ones the game creates; the launcher prepares it after the shipped list.
-Get-ChildItem (Join-Path $root 'Source\pipeline-lists') -Filter '*.kyplst' -File -ErrorAction SilentlyContinue |
-    Copy-Item -Destination (Join-Path $run 'PipelineLists')
+$lists = @(Get-ChildItem $pl -Filter 'PPSA01325*.kyplst' -File -ErrorAction SilentlyContinue)
+if ($lists.Count -gt 0) {
+    New-Item -ItemType Directory -Force (Join-Path $run 'PipelineLists') | Out-Null
+    $lists | Copy-Item -Destination (Join-Path $run 'PipelineLists')
+}
+$repoLists = @(Get-ChildItem (Join-Path $root 'Source\pipeline-lists') -Filter 'PPSA01325*.kyplst' -File -ErrorAction SilentlyContinue)
+if ($repoLists.Count -gt 0) {
+    New-Item -ItemType Directory -Force (Join-Path $run 'PipelineLists') | Out-Null
+    $repoLists | Copy-Item -Destination (Join-Path $run 'PipelineLists')
+}
 # Intel XeSS Super Resolution (ASTROHYBRID_XESS): libxess.dll from the XeSS SDK's bin folder
 # (https://github.com/intel/xess), redistributable unmodified under the Intel Simplified Software
 # License; put it and that licence (as xess.license.txt) in Build\RunHybrid. Optional: without it
@@ -126,41 +126,38 @@ Get-ChildItem $fonts -Filter 'OFL-*.txt' | Copy-Item -Destination (Join-Path $st
 
 # Readme for players.
 @"
-AstroHybrid $Version - Astro Bot (PPSA21567) native PC port
-==========================================================
+AstroPlayroom $Version - ASTRO's PLAYROOM (PPSA01325) native PC port
+====================================================================
 
-You need your own decrypted PS5 dump of Astro Bot (a dump folder or standalone .zar).
-No game files are included here.
+You need your own decrypted PS5 dump of ASTRO's PLAYROOM (a dump folder, standalone .zar,
+or PS5 fake package .pkg / .ffpfsc / .ffpfs / .ffpkg / .exfat). No game files are included here.
 
 1. Extract the zip into a new, empty folder with about 1 GB free (the game itself stays where your
    source is). To update an existing install, use the app's Update button or extract over that folder.
-2. Start AstroHybrid.exe. Select your dump folder or any standalone .zar and click Check source.
-   The quick check validates the index and required startup files with byte progress; optional game-data
-   blocks are not all decompressed before Install. Setup builds the game for Windows in about 2 minutes
-   and only extracts the startup files it needs; your source is only read, never changed.
-3. The app picks the best settings for your PC once; change them on the Graphics and Controller pages.
+2. Start AstroHybrid.exe. Select your dump folder, .zar, or .pkg and click Check source.
+   Setup relinks ASTRO's PLAYROOM for Windows in about 1 minute and only extracts the startup files
+   it needs; your source is read in place and never modified.
+3. The app picks recommended settings for your PC once; change them on the Graphics and Controller pages.
 4. Press Play.
 
-Tested version: 01.019.000. Other versions are accepted: faster lighting and real-time game speed turn
-themselves off when the version's code differs, everything else works the same way.
+Tested version: 01.905.000 (PPSA01325).
 NVIDIA: DLSS needs an RTX card, frame generation an RTX 40 or 50.
-Intel XeSS (Graphics page, Upscaling): Intel Arc (XMX) and most other GPUs (Iris Xe, GTX 10+, Radeon RX).
-Controllers: DualSense, DualShock 4, Xbox, Switch Pro and compatible pads, generic pads.
+AMD FSR: FSR 3.1 / FSR 4 upscaling and FSR Frame Generation supported.
+Controllers: DualSense (haptics, adaptive triggers, speaker, microphone input, light bar, gyro/motion),
+DualShock 4, Xbox, Switch Pro, generic pads, and Keyboard & Mouse with configurable bindings.
 In game: F2 performance overlay, F11 or Alt+Enter fullscreen.
 Logs: Logs\hybrid-run.*.log, Logs\setup.log.
 
-Source and full results log: https://github.com/imnotsharingmyname/pcportastrobot
-Intel processors: setup converts the game's AMD-only instructions for you (updating from 1.0.2 or older:
-the app offers to convert the game again at its first start).
-Language and VSync: Advanced and Graphics pages.
+Source: https://github.com/imnotsharingmyname/AstroPlayroom
+Forked from AstroHybrid: https://github.com/imnotsharingmyname/pcportastrobot
 
 Not affiliated with Sony Interactive Entertainment, Team ASOBI, NVIDIA or AMD. NVIDIA and AMD FSR runtime
-files and the Noto fonts (SIL Open Font License) are redistributed under the licences in the licenses folder.
+files, far-ps5pkg, and the Noto fonts (SIL Open Font License) are redistributed under the licences in the licenses folder.
 "@ | Set-Content -Encoding UTF8 (Join-Path $stage 'README.txt')
 
 # Guard: nothing from a game dump or a play session.
 $bad = Get-ChildItem $stage -Recurse -File | Where-Object {
-    $_.Name -match '^AstroBot.*\.exe$|\.elf$|\.guest\.prx$|eboot|param\.(json|sfo|sfx)$|slot\d+\.bin$' -or
+    $_.Name -match '^Astro(Bot|Playroom).*\.exe$|\.elf$|\.guest\.prx$|eboot|param\.(json|sfo|sfx)$|slot\d+\.bin$' -or
     $_.FullName -match '\\(app0|_sd_mem|_trophy|_PipelineCache|_HangTrace)\\'
 }
 $bad = $bad | Where-Object { $_.Name -ne 'AstroBot Launcher.exe' }

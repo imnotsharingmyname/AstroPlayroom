@@ -6,7 +6,7 @@
         xmlns:local="clr-namespace:AstroHybrid.App.Views"
         xmlns:vm="clr-namespace:AstroHybrid.App.ViewModels"
         mc:Ignorable="d"
-        Title="AstroHybrid Setup" Height="640" Width="700" MinHeight="380" MinWidth="500"
+        Title="AstroPlayroom Setup" Height="640" Width="700" MinHeight="380" MinWidth="500"
         WindowStartupLocation="CenterScreen"
         ResizeMode="CanResize"
         Style="{StaticResource MainWindowStyle}"
@@ -31,7 +31,7 @@
             <TextBlock FontSize="28" FontWeight="ExtraBold">
                 <Run Text="ASTRO" Foreground="White"/><Run Text="HYBRID" Foreground="#FF38BDF8"/>
             </TextBlock>
-            <TextBlock Text="Astro Bot Native PC Port Setup" Style="{StaticResource SubtitleTextStyle}" FontSize="15"/>
+            <TextBlock Text="ASTRO's PLAYROOM Native PC Port Setup" Style="{StaticResource SubtitleTextStyle}" FontSize="15"/>
         </StackPanel>
 
         <!-- Content -->
@@ -41,14 +41,14 @@
                 <!-- Welcome Screen -->
                 <StackPanel x:Name="WelcomePanel" Visibility="Visible">
                     <TextBlock Style="{StaticResource BodyTextStyle}" Margin="0,0,0,20">
-                        Welcome to AstroHybrid! This setup wizard will help you prepare Astro Bot for Windows using your own legally obtained PS5 game dump.
+                        Welcome to AstroPlayroom! This setup wizard will help you prepare ASTRO's PLAYROOM (PPSA01325) for Windows using your own legally obtained PS5 game dump or package.
                     </TextBlock>
 
                     <TextBlock Style="{StaticResource BodyTextStyle}" Margin="0,0,0,10" FontWeight="SemiBold">
                         You will need:
                     </TextBlock>
                     <StackPanel Margin="20,0,0,20">
-                        <TextBlock Style="{StaticResource BodyTextStyle}">• A PS5 Astro Bot game dump (folder containing eboot.bin)</TextBlock>
+                        <TextBlock Style="{StaticResource BodyTextStyle}">• A PS5 ASTRO's PLAYROOM dump folder, .zar archive, or PS5 fake package (.pkg / .ffpfs / .exfat)</TextBlock>
                         <TextBlock Style="{StaticResource BodyTextStyle}">• Approximately 2-3 GB of free disk space</TextBlock>
                         <TextBlock Style="{StaticResource BodyTextStyle}">• NVIDIA RTX GPU recommended for DLSS/Frame Generation; Intel XeSS and AMD FSR work on most other GPUs</TextBlock>
                     </StackPanel>
@@ -62,7 +62,7 @@
                 <StackPanel x:Name="GameSelectionPanel" Visibility="Collapsed">
                     <TextBlock Style="{StaticResource SectionHeaderStyle}" Text="Select Game Dump"/>
                     <TextBlock Style="{StaticResource BodyTextStyle}" Margin="0,0,0,10">
-                        Browse to your Astro Bot PS5 dump folder, or select a standalone ZArchive (.zar), PS5 fake package (.pkg) or image (.ffpfsc, .ffpfs, .ffpkg, .exfat):
+                        Browse to your ASTRO's PLAYROOM PS5 dump folder, or select a standalone ZArchive (.zar), PS5 fake package (.pkg) or image (.ffpfsc, .ffpfs, .ffpkg, .exfat):
                     </TextBlock>
 
                     <Grid Margin="0,0,0,10">

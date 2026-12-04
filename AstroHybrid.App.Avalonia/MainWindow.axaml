@@ -2,7 +2,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:automation="using:Avalonia.Automation"
         x:Class="AstroHybrid.App.Avalonia.MainWindow"
-        Title="AstroHybrid"
+        Title="AstroPlayroom"
         Width="1100" Height="720"
         MinWidth="900" MinHeight="600"
         WindowStartupLocation="CenterScreen"
@@ -28,8 +28,8 @@
                     HorizontalAlignment="Center" VerticalAlignment="Center" />
             </Border>
             <StackPanel VerticalAlignment="Center" Spacing="1">
-              <TextBlock Text="AstroHybrid" FontSize="18" FontWeight="Bold" />
-              <TextBlock Text="Astro Bot PC Port" FontSize="11"
+              <TextBlock Text="AstroPlayroom" FontSize="18" FontWeight="Bold" />
+              <TextBlock Text="ASTRO's PLAYROOM PC Port" FontSize="11"
                          Foreground="{DynamicResource TextMutedBrush}" />
             </StackPanel>
           </StackPanel>

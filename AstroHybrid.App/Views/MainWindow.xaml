@@ -6,7 +6,7 @@
         xmlns:local="clr-namespace:AstroHybrid.App.Views"
         xmlns:app="clr-namespace:AstroHybrid.App"
         mc:Ignorable="d"
-        Title="AstroHybrid" Height="760" Width="1240"
+        Title="AstroPlayroom" Height="760" Width="1240"
         WindowStartupLocation="CenterScreen"
         WindowStyle="None"
         AllowsTransparency="False"
