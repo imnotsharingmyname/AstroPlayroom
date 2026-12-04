@@ -11,21 +11,13 @@ namespace AstroHybrid.App.Services
     public class GameValidator
     {
         private readonly long _minEbootSize;
-        private const string ExpectedTitleId = "PPSA21567";
-        private const string ExpectedVersion = "01.019.000";
+        private const string ExpectedTitleId = "PPSA01325";
+        private const string ExpectedVersion = "01.905.000";
 
-        // Versions with a known failure, and what to tell the player. 01.007.000 (US PPSA21564 launch version)
-        // stops with game asserts in the asset loader on New Game and galaxy travel ("Duplicated definition name
-        // []", "Xml file \"(null)\" is broken", OdxAsyncLoader crashes: #54, #47, #80, #130); players who moved to
-        // 01.019.000 report that it plays.
-        public const string KnownBadVersion = "01.007.000";
-        public const string KnownBadVersionWarning =
-            "This dump is game version 01.007.000. With this version Astro Bot is known to crash when you start a New Game, " +
-            "load the world map or travel to a galaxy (errors such as \"Duplicated definition name\" or \"Xml file is broken\").\n\n" +
-            "Version 01.019.000 is the tested one and plays normally. You can still set this version up, but if it crashes, " +
-            "please update your dump to 01.019.000.";
+        public const string KnownBadVersion = "";
+        public const string KnownBadVersionWarning = "";
 
-        public GameValidator(long minEbootSize = 100_000_000)
+        public GameValidator(long minEbootSize = 50_000_000)
         {
             if (minEbootSize < 0) throw new ArgumentOutOfRangeException(nameof(minEbootSize));
             _minEbootSize = minEbootSize;
@@ -87,7 +79,7 @@ namespace AstroHybrid.App.Services
                 if (!string.IsNullOrEmpty(gameInfo.TitleId) && gameInfo.TitleId != ExpectedTitleId && !GameSetup.IsAstroBot(gamePath))
                 {
                     gameInfo.IsValid = false;
-                    gameInfo.ValidationError = $"This dump ({gameInfo.TitleId}) does not appear to be Astro Bot (PPSA21567 or another region of the same game).";
+                    gameInfo.ValidationError = $"This dump ({gameInfo.TitleId}) does not appear to be ASTRO's PLAYROOM (PPSA01325 or another region of the same game).";
                     return gameInfo;
                 }
 
@@ -208,7 +200,7 @@ namespace AstroHybrid.App.Services
                     }
                     if (!string.IsNullOrEmpty(gameInfo.TitleId) && gameInfo.TitleId != ExpectedTitleId &&
                         (string.IsNullOrEmpty(paramJson) || !GameSetup.IsAstroBotMetadata(paramJson)))
-                        return InvalidArchive(gameInfo, $"This dump ({gameInfo.TitleId}) does not appear to be Astro Bot (PPSA21567 or another region of the same game).");
+                        return InvalidArchive(gameInfo, $"This dump ({gameInfo.TitleId}) does not appear to be ASTRO's PLAYROOM (PPSA01325 or another region of the same game).");
 
                     var scaled = progress == null ? null : new InlineProgress<ArchiveProgress>(p =>
                         progress.Report(new ArchiveProgress(Math.Min(99, 5 + p.Percent * 94 / 100), p.Message, p.ProcessedBytes, p.TotalBytes)));
@@ -279,7 +271,7 @@ namespace AstroHybrid.App.Services
                     gameInfo.TitleId = listing.ContentId.Substring(7, 9).ToUpperInvariant();
                 if (!string.IsNullOrEmpty(gameInfo.TitleId) && gameInfo.TitleId != ExpectedTitleId &&
                     (string.IsNullOrEmpty(paramJson) || !GameSetup.IsAstroBotMetadata(paramJson)))
-                    return InvalidArchive(gameInfo, $"This package or image ({gameInfo.TitleId}) does not appear to be Astro Bot (PPSA21567 or another region of the same game).");
+                    return InvalidArchive(gameInfo, $"This package or image ({gameInfo.TitleId}) does not appear to be ASTRO's PLAYROOM (PPSA01325 or another region of the same game).");
                 ApplyVersionStatus(gameInfo);
                 gameInfo.IsValid = true;
                 gameInfo.ValidationError = null;

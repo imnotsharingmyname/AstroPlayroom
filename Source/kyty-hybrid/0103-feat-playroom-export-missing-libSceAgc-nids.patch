@@ -1,0 +1,38 @@
+From f3825020629a9dd21197ccff058bb72d8f9ecad8 Mon Sep 17 00:00:00 2001
+From: AstroPlayroom <noreply@localhost>
+Date: Fri, 4 Dec 2026 16:00:11 +0000
+Subject: [PATCH] feat(playroom): export 4 libSceAgc NIDs required by Astro's
+ Playroom
+
+---
+ src/hybrid/kytyGpuNids.inc | 4 ++++
+ src/hybrid/kyty_gpu.def    | 4 ++++
+ 2 files changed, 8 insertions(+)
+
+diff --git a/src/hybrid/kytyGpuNids.inc b/src/hybrid/kytyGpuNids.inc
+index 53cf2a96..e2421f4c 100644
+--- a/src/hybrid/kytyGpuNids.inc
++++ b/src/hybrid/kytyGpuNids.inc
+@@ -100,3 +100,7 @@ KYTY_GPU_NID(97, "pO96TwzOm5E", "libkernel.prx", "KernelGetDirectMemorySize", KY
+ KYTY_GPU_NID(98, "rTXw65xmLIA", "libkernel.prx", "KernelAllocateDirectMemory", KYTY_GPU_BINDING_KYTY)
+ KYTY_GPU_NID(99, "rVjRvHJ0X6c", "libkernel.prx", "KernelVirtualQuery", KYTY_GPU_BINDING_KYTY)
+ KYTY_GPU_NID(100, "vSMAm3cxYTY", "libkernel.prx", "KernelMprotect", KYTY_GPU_BINDING_KYTY)
++KYTY_GPU_NID(101, "GIIW2J37e70", "libSceAgc.prx", "AgcDcbSetIndexSize", KYTY_GPU_BINDING_KYTY)
++KYTY_GPU_NID(102, "IxYiarKlXxM", "libSceAgc.prx", "AgcDmaDataPatchSetDstAddressOrOffset", KYTY_GPU_BINDING_KYTY)
++KYTY_GPU_NID(103, "cdDRpqcFGbU", "libSceAgc.prx", "AgcDmaDataPatchSetSrcAddressOrOffsetOrImmediate", KYTY_GPU_BINDING_KYTY)
++KYTY_GPU_NID(104, "nApJjpKNBl4", "libSceAgc.prx", "AgcFuseShaderHalves", KYTY_GPU_BINDING_KYTY)
+diff --git a/src/hybrid/kyty_gpu.def b/src/hybrid/kyty_gpu.def
+index 45dc881a..f607aab5 100644
+--- a/src/hybrid/kyty_gpu.def
++++ b/src/hybrid/kyty_gpu.def
+@@ -103,3 +103,7 @@ EXPORTS
+     "rTXw65xmLIA"=kyty_gpu_nid_98
+     "rVjRvHJ0X6c"=kyty_gpu_nid_99
+     "vSMAm3cxYTY"=kyty_gpu_nid_100
++    "GIIW2J37e70"=kyty_gpu_nid_101
++    "IxYiarKlXxM"=kyty_gpu_nid_102
++    "cdDRpqcFGbU"=kyty_gpu_nid_103
++    "nApJjpKNBl4"=kyty_gpu_nid_104
+-- 
+2.55.0.windows.5
+

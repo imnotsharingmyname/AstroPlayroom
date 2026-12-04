@@ -43,13 +43,10 @@ namespace AstroHybrid.App.Services
             }
 
             var runHybridPath = Path.Combine(_rootDirectory, "Build", "RunHybrid");
-            if (!File.Exists(Path.Combine(runHybridPath, "AstroBot.exe")))
+            if (!File.Exists(Path.Combine(runHybridPath, "AstroPlayroom.exe")))
             {
-                throw new FileNotFoundException("AstroBot.exe not found in RunHybrid", runHybridPath);
+                throw new FileNotFoundException("AstroPlayroom.exe not found in RunHybrid", runHybridPath);
             }
-
-            // Auto-heal any 01.007.000 AstroBot-NonRT*.exe created by v1.2.15-1.2.22 with the shifted .ahpat header.
-            Patch0107.RepairCorruptedHeaderIfNeeded(runHybridPath);
 
             // Save settings before launch
             settings.LastLaunched = DateTime.Now;
@@ -330,13 +327,10 @@ namespace AstroHybrid.App.Services
             }
 
             var runHybridPath = Path.Combine(_rootDirectory, "Build", "RunHybrid");
-            if (!File.Exists(Path.Combine(runHybridPath, "AstroBot.exe")))
+            if (!File.Exists(Path.Combine(runHybridPath, "AstroPlayroom.exe")))
             {
-                throw new FileNotFoundException("AstroBot.exe not found in RunHybrid", runHybridPath);
+                throw new FileNotFoundException("AstroPlayroom.exe not found in RunHybrid", runHybridPath);
             }
-
-            // Auto-heal any 01.007.000 AstroBot-NonRT*.exe created by v1.2.15-1.2.22 with the shifted .ahpat header.
-            Patch0107.RepairCorruptedHeaderIfNeeded(runHybridPath);
 
             settings.LastLaunched = DateTime.Now;
             _settingsManager.Save(settings);
@@ -385,13 +379,10 @@ namespace AstroHybrid.App.Services
             }
 
             var runHybridPath = Path.Combine(_rootDirectory, "Build", "RunHybrid");
-            if (!File.Exists(Path.Combine(runHybridPath, "AstroBot.exe")))
+            if (!File.Exists(Path.Combine(runHybridPath, "AstroPlayroom.exe")))
             {
-                throw new FileNotFoundException("AstroBot.exe not found in RunHybrid", runHybridPath);
+                throw new FileNotFoundException("AstroPlayroom.exe not found in RunHybrid", runHybridPath);
             }
-
-            // Auto-heal any 01.007.000 AstroBot-NonRT*.exe created by v1.2.15-1.2.22 with the shifted .ahpat header.
-            Patch0107.RepairCorruptedHeaderIfNeeded(runHybridPath);
 
             settings.LastLaunched = DateTime.Now;
             _settingsManager.Save(settings);
@@ -467,59 +458,11 @@ namespace AstroHybrid.App.Services
             }
 
             // Lighting/renderer selection
-            // What this game build supports (GameSetup); no file = the original 01.019.000 install.
+            // ASTRO's PLAYROOM (PPSA01325): run the clean base relinked executable without Astro Bot binary patches.
             var runHybrid = Path.Combine(_rootDirectory, "Build", "RunHybrid");
-            var features = GameFeatures.Load(runHybrid);
-            // Prefer the soft-assert variant so a command-buffer overflow follows the
-            // engine's failure path instead of crashing in command_buffer_writer (issue #25).
-            bool useUltrawide = settings.Ultrawide || settings.IsUltrawideSize;
-            bool useSuperUltrawide = settings.IsSuperUltrawideSize;
-            var candidates = useUltrawide && useSuperUltrawide
-                ? (settings.Lighting == 0
-                    ? new[] { "AstroBot-NonRT-SuperUltrawide-SoftAssert.exe", "AstroBot-NonRT-SuperUltrawide.exe", "AstroBot-SuperUltrawide.exe", "AstroBot-NonRT-SoftAssert.exe", "AstroBot-NonRT.exe", "AstroBot.exe" }
-                    : new[] { "AstroBot-SuperUltrawide.exe", "AstroBot.exe" })
-                : useUltrawide
-                ? (settings.Lighting == 0
-                    ? new[] { "AstroBot-NonRT-Ultrawide-SoftAssert.exe", "AstroBot-NonRT-Ultrawide.exe", "AstroBot-Ultrawide.exe", "AstroBot-NonRT-SoftAssert.exe", "AstroBot-NonRT.exe", "AstroBot.exe" }
-                    : new[] { "AstroBot-Ultrawide.exe", "AstroBot.exe" })
-                : (settings.Lighting == 0
-                    ? new[] { "AstroBot-NonRT-SoftAssert.exe", "AstroBot-NonRT.exe", "AstroBot.exe" }
-                    : new[] { "AstroBot.exe" });
-
-            if (!File.Exists(Path.Combine(runHybrid, candidates[0])))
-                new GameSetup(_rootDirectory).EnsureVariantExecutables();
-
-            // Bigger worker command buffers (#159): an install set up by 1.1.0 - 1.2.5 has 8 MiB, which
-            // ran out in booster_construction. Raised to 16 MiB once per executable; a failure here only
-            // keeps the old size, it never stops the game from starting.
-            try
-            {
-                var setup = new GameSetup(_rootDirectory);
-                foreach (var candidate in candidates.Concat(new[] { "AstroBot.exe" }).Distinct())
-                {
-                    setup.UpgradeCommandBufferTable(candidate);
-                    setup.UpgradeHavokContactShapeGuard(candidate);
-                    setup.SetFixed1080pCap(candidate, settings.Fixed1080p);
-                }
-            }
-            catch (Exception ex)
-            {
-                AppendDebugLog($"command buffer upgrade skipped: {ex.Message}");
-            }
-
-            if (settings.Lighting >= 0 && settings.Lighting <= 1)
-            {
-                string chosen = "AstroBot.exe";
-                foreach (var candidate in candidates)
-                {
-                    if (File.Exists(Path.Combine(runHybrid, candidate)))
-                    {
-                        chosen = candidate;
-                        break;
-                    }
-                }
-                env["ASTROHYBRID_EXE"] = chosen;
-            }
+            env["ASTROHYBRID_EXE"] = "AstroPlayroom.exe";
+            env["ASTROHYBRID_CACHE_TITLE_ID"] = "PPSA01325";
+            env["ASTROHYBRID_WINDOW_TITLE"] = "ASTRO's PLAYROOM";
 
             // FPS limit
             var fpsValues = new[] { "30", "35", "45", "50", "55", "60", "unlimited" };
@@ -530,11 +473,8 @@ namespace AstroHybrid.App.Services
 
             AddDisplayEnvironment(env, settings);
 
-            // Game speed
-            // Real-time game speed when enabled and supported by this game version.
-            env["ASTROHYBRID_GAME_SPEED"] = (settings.RealSpeed && (features == null || features.RealTimeSpeed)) ? "1" : "0";
-            if (features != null && features.GameStepAddress != 0)
-                env["ASTROHYBRID_GAME_STEP_ADDR"] = "0x" + features.GameStepAddress.ToString("x");
+            // Game speed: disabled for ASTRO's PLAYROOM until a Playroom-specific step address is verified.
+            env["ASTROHYBRID_GAME_SPEED"] = "0";
             var speedValues = new[] { "100", "95", "90", "85", "80", "75" };
             if (settings.Speed >= 0 && settings.Speed < speedValues.Length)
             {

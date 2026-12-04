@@ -182,12 +182,11 @@ namespace AstroHybrid.App.Services
                 }
 
                 Report(35, "Converting the game code to a Windows program (about a minute)...");
-                var exe = Path.Combine(_runHybrid, "AstroBot.exe");
-                foreach (var old in Directory.GetFiles(_runHybrid, "AstroBot*.exe").Concat(Directory.GetFiles(_runHybrid, "AstroBot*.json")))
+                var exe = Path.Combine(_runHybrid, "AstroPlayroom.exe");
+                foreach (var old in Directory.GetFiles(_runHybrid, "AstroPlayroom*.exe").Concat(Directory.GetFiles(_runHybrid, "AstroPlayroom*.json")))
                     File.Delete(old);
                 // The game uses AMD-only instructions (SSE4a EXTRQ, and VRSQRTPS / VRCPPS whose results differ on
-                // other CPUs: the game hangs after the title screen there). --to-intel replaces them with
-                // equivalent code; an AMD CPU keeps the original code.
+                // other CPUs). --to-intel replaces them with equivalent code; an AMD CPU keeps the original code.
                 features.IntelConversion = NeedsIntelConversion();
                 Log($"CPU: {CpuVendor()}, Intel conversion: {features.IntelConversion}");
                 var options = features.IntelConversion ? "--windows --registry --to-intel" : "--windows --registry";
@@ -206,21 +205,14 @@ namespace AstroHybrid.App.Services
                 DeleteTree(work);
             }
 
-            Report(80, "Applying the faster-lighting patch...");
-            var basePath = Path.Combine(_runHybrid, "AstroBot.exe");
-            var baseBytes = File.ReadAllBytes(basePath);
-            bool clothPatched = ApplyClothPhysicsPatches(baseBytes, Log);
-            bool havokPatched = ApplyHavokContactShapeNullGuard(baseBytes, Log);
-            bool cmdbufPatched = ApplyCommandBufferPatches(baseBytes, Log);
-            bool garlicPatched = ApplyGarlicPoolPatch(baseBytes, Log);
-            if (clothPatched || havokPatched || cmdbufPatched || garlicPatched)
-                File.WriteAllBytes(basePath, baseBytes);
-            ApplyVariantPatches(baseBytes, features, overwriteExisting: true, Log);
-            // Real-time speed needs the frame-rate block; it is found by its initial values in any version (the
-            // engine checks the block again before every use and turns the feature off if it is not one).
-            features.GameStepAddress = FindGameStepBlock(baseBytes, Log);
-            features.RealTimeSpeed = features.GameStepAddress != 0;
-            Log($"faster lighting: {features.FasterLighting}, real-time speed: {features.RealTimeSpeed}");
+            // Astro Bot-specific binary patches (NonRT, Ultrawide, SoftAssert, Cloth/Havok/CmdBuf, GameStepAddress)
+            // are intentionally disabled for ASTRO's PLAYROOM (PPSA01325) to avoid corrupting Playroom's eboot.
+            features.FasterLighting = false;
+            features.Ultrawide = false;
+            features.SuperUltrawide = false;
+            features.GameStepAddress = 0;
+            features.RealTimeSpeed = false;
+            Log("Astro Bot-specific binary patches skipped for ASTRO's PLAYROOM (clean base relink).");
 
             File.WriteAllText(Path.Combine(_runHybrid, GameFeatures.FileName),
                 JsonSerializer.Serialize(features, new JsonSerializerOptions { WriteIndented = true }));
@@ -408,7 +400,7 @@ namespace AstroHybrid.App.Services
 
         // Astro Bot in any region: the concept ID (one per game, shared by its regional releases; 10002684 for
         // PPSA21567) or the title name in param.json.
-        public const string AstroBotConceptId = "10002684";
+        public const string AstroBotConceptId = "10000229";
 
         public static bool IsAstroBot(string dump)
         {
@@ -432,7 +424,7 @@ namespace AstroHybrid.App.Services
                 if (root.TryGetProperty("localizedParameters", out var localized) && localized.ValueKind == JsonValueKind.Object)
                     foreach (var language in localized.EnumerateObject())
                         if (language.Value.ValueKind == JsonValueKind.Object && language.Value.TryGetProperty("titleName", out var name) &&
-                            name.ValueKind == JsonValueKind.String && (name.GetString() ?? "").Replace(" ", "").ToUpperInvariant().Contains("ASTROBOT"))
+                            name.ValueKind == JsonValueKind.String && (name.GetString() ?? "").Replace(" ", "").ToUpperInvariant().Contains("PLAYROOM"))
                             return true;
             }
             catch { }

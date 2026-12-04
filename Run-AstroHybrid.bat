@@ -5,11 +5,9 @@ rem in Build\Run, which is the reliable fallback. Rebuild RunHybrid with
 rem   python -I Tools\hybrid\make_run_hybrid.py
 setlocal
 set "ROOT=%~dp0"
-if not exist "%ROOT%Build\RunHybrid\AstroBot.exe" (
-  rem Issue #153: a third-party launcher started the game before AstroHybrid's setup ran.
-  echo The game is not set up yet: Build\RunHybrid\AstroBot.exe was not found next to this script.
-  echo Open AstroHybrid.exe in this folder and run its setup ^(pick your game dump^) first, then start the game again.
-  echo Developers: python -I Tools\hybrid\make_run_hybrid.py builds it from a source checkout.
+if not exist "%ROOT%Build\RunHybrid\AstroPlayroom.exe" (
+  echo The game is not set up yet: Build\RunHybrid\AstroPlayroom.exe was not found next to this script.
+  echo Open AstroHybrid.exe in this folder and run its setup ^(pick your ASTRO's PLAYROOM dump or .pkg^) first, then start the game again.
   exit /b 1
 )
 set APS5_GPU_ENGINE=kyty
@@ -37,7 +35,9 @@ if not defined KYTY_READBACK_EAGER_PAGES set KYTY_READBACK_EAGER_PAGES=256
 rem Persistent shader and pipeline cache behaviour (verified 2026-11-08; see OVERNIGHT.md): without the title ID the
 rem hybrid never opened Kyty's caches and compiled shaders during play (100-117 ms hitches); with it, no
 rem late compiles and no frame over 80 ms. ASTROHYBRID_SHADER_CACHE=0 turns it off.
-if not defined ASTROHYBRID_CACHE_TITLE_ID if not "%ASTROHYBRID_SHADER_CACHE%"=="0" set ASTROHYBRID_CACHE_TITLE_ID=PPSA21567
+if not defined ASTROHYBRID_CACHE_TITLE_ID if not "%ASTROHYBRID_SHADER_CACHE%"=="0" set ASTROHYBRID_CACHE_TITLE_ID=PPSA01325
+if not defined ASTROHYBRID_WINDOW_TITLE set "ASTROHYBRID_WINDOW_TITLE=ASTRO's PLAYROOM"
+if not defined ASTROHYBRID_GAME_SPEED set ASTROHYBRID_GAME_SPEED=0
 if exist "%ROOT%Build\RunHybrid\u59-preset.cmd" call "%ROOT%Build\RunHybrid\u59-preset.cmd"
 rem Dump folders setup could not link into app0 (an exFAT, FAT32 or network drive, issue #135): the game
 rem reads them from the dump through AnyPS5's path aliases (APS5_PATH_ALIASES, one line written by setup).
@@ -50,9 +50,7 @@ rem path below the game folder, e.g. mods\data\prein\levels\...; the game dump i
 if not defined APS5_PATH_OVERLAYS if exist "%ROOT%mods\" set "APS5_PATH_OVERLAYS=/app0=%ROOT%mods"
 rem Prefer the soft-assert NonRT build for the command-buffer overflow path (issue #25).
 rem Callers can still override ASTROHYBRID_EXE explicitly; older runtimes fall back safely.
-if not defined ASTROHYBRID_EXE if exist "%ROOT%Build\RunHybrid\AstroBot-NonRT-SoftAssert.exe" set ASTROHYBRID_EXE=AstroBot-NonRT-SoftAssert.exe
-if not defined ASTROHYBRID_EXE if exist "%ROOT%Build\RunHybrid\AstroBot-NonRT.exe" set ASTROHYBRID_EXE=AstroBot-NonRT.exe
-if not defined ASTROHYBRID_EXE set ASTROHYBRID_EXE=AstroBot.exe
+if not defined ASTROHYBRID_EXE set ASTROHYBRID_EXE=AstroPlayroom.exe
 set KYTY_GPU_HOST_MODULE=astrohybrid_host.dll
 rem scePadGetTriggerEffectState answers from the game's trigger effect and the trigger travel, as a
 rem DualSense does; Astro Bot ignores L2/R2 while it reads "no effect" (2026-11-07). Rumble, light bar and

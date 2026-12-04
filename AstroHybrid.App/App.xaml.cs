@@ -226,7 +226,7 @@ namespace AstroHybrid.App
         private static bool ExistingInstallation()
         {
             var runHybrid = Path.Combine(GetRootDirectory(), "Build", "RunHybrid");
-            return File.Exists(Path.Combine(runHybrid, "AstroBot.exe")) && File.Exists(Path.Combine(runHybrid, "kyty_gpu.dll"));
+            return File.Exists(Path.Combine(runHybrid, "AstroPlayroom.exe")) && File.Exists(Path.Combine(runHybrid, "kyty_gpu.dll"));
         }
 
         private void InitializeSettings()
