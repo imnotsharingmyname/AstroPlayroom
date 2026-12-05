@@ -210,8 +210,11 @@ namespace AstroHybrid.App.Services
             features.FasterLighting = false;
             features.Ultrawide = false;
             features.SuperUltrawide = false;
-            features.GameStepAddress = 0;
-            features.RealTimeSpeed = false;
+            // Real-time game speed: Playroom keeps the same frame-rate block as Astro Bot's engine (f64 60.0,
+            // f32 1/60, u64 16666 us; set by one setter, read through three getters). It is found by those values
+            // in AstroPlayroom.exe, not by an Astro Bot address; anything but exactly one match leaves it off.
+            features.GameStepAddress = FindPlayroomGameStep(Log);
+            features.RealTimeSpeed = features.GameStepAddress != 0;
             Log("Astro Bot-specific binary patches skipped for ASTRO's PLAYROOM (clean base relink).");
 
             File.WriteAllText(Path.Combine(_runHybrid, GameFeatures.FileName),
@@ -333,6 +336,15 @@ namespace AstroHybrid.App.Services
                     }
                 }
             }
+        }
+
+        // The frame-rate block of the relinked AstroPlayroom.exe, or 0 (not found, or found more than once).
+        internal ulong FindPlayroomGameStep(Action<string>? log = null)
+        {
+            var exe = Path.Combine(_runHybrid, "AstroPlayroom.exe");
+            if (!File.Exists(exe)) return 0;
+            try { return FindGameStepBlock(File.ReadAllBytes(exe), log ?? (_ => { })); }
+            catch { return 0; }
         }
 
         private static ulong FindGameStepBlock(byte[] exe, Action<string> log)

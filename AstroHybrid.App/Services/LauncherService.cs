@@ -472,8 +472,25 @@ namespace AstroHybrid.App.Services
 
             AddDisplayEnvironment(env, settings);
 
-            // Game speed: disabled for ASTRO's PLAYROOM until a Playroom-specific step address is verified.
-            env["ASTROHYBRID_GAME_SPEED"] = "0";
+            // Game speed: ASTRO's PLAYROOM advances a fixed 1/60 s per frame from its frame-rate block (slow motion
+            // below 60 FPS). Real-time speed makes the renderer write the measured rate there every present; the
+            // speed percentage scales it. Only with the block this install's AstroPlayroom.exe holds (GameSetup
+            // finds it by its values); an install set up before this has it found once here and saved.
+            var gameFeatures = GameFeatures.Load(runHybrid);
+            ulong stepAddress = gameFeatures?.GameStepAddress ?? 0;
+            if (stepAddress == 0)
+            {
+                stepAddress = new GameSetup(_rootDirectory).FindPlayroomGameStep(AppendDebugLog);
+                if (stepAddress != 0 && gameFeatures != null)
+                {
+                    gameFeatures.GameStepAddress = stepAddress;
+                    gameFeatures.RealTimeSpeed = true;
+                    try { File.WriteAllText(Path.Combine(runHybrid, GameFeatures.FileName), System.Text.Json.JsonSerializer.Serialize(gameFeatures, new System.Text.Json.JsonSerializerOptions { WriteIndented = true })); } catch { }
+                }
+            }
+            env["ASTROHYBRID_GAME_SPEED"] = settings.RealSpeed && stepAddress != 0 ? "1" : "0";
+            if (stepAddress != 0)
+                env["ASTROHYBRID_GAME_STEP_ADDR"] = "0x" + stepAddress.ToString("x");
             var speedValues = new[] { "100", "95", "90", "85", "80", "75" };
             if (settings.Speed >= 0 && settings.Speed < speedValues.Length)
             {
@@ -637,7 +654,7 @@ namespace AstroHybrid.App.Services
             env["ASTROHYBRID_RUMBLE_SWITCH_FLOOR"] = RumbleSetting.SwitchFloor(rumblePercent, settings.SwitchBoost).ToString();
 
             // Window title
-            env["ASTROHYBRID_WINDOW_TITLE"] = "Astro Bot";
+            env["ASTROHYBRID_WINDOW_TITLE"] = "ASTRO's PLAYROOM";
 
             // Game language (AnyPS5 console language number); Auto maps the Windows display language.
             int language = settings.Language >= 0 && settings.Language <= 30 ? settings.Language : WindowsLanguage();
