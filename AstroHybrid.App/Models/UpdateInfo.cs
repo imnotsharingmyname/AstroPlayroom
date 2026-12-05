@@ -40,8 +40,8 @@ namespace AstroHybrid.App.Models
 
         public static int CompareVersions(string v1, string v2)
         {
-            var parts1 = v1.Split('.', '-');
-            var parts2 = v2.Split('.', '-');
+            var parts1 = v1.TrimStart('v', 'V').Split('+')[0].Split('.', '-');
+            var parts2 = v2.TrimStart('v', 'V').Split('+')[0].Split('.', '-');
 
             for (int i = 0; i < Math.Max(parts1.Length, parts2.Length); i++)
             {
@@ -88,6 +88,9 @@ namespace AstroHybrid.App.Models
 
     public class GitHubAsset
     {
+        [JsonPropertyName("digest")]
+        public string? Digest { get; set; }
+
         [JsonPropertyName("name")]
         public string Name { get; set; } = "";
 

@@ -30,12 +30,17 @@ public sealed record UpdateInfo(string Version, string Notes, UpdateAsset Asset)
 public sealed class UpdateService
 {
     private const string ReleasesApi = "https://api.github.com/repos/imnotsharingmyname/AstroPlayroom/releases";
+    private const string RepositoryUrl = "https://github.com/imnotsharingmyname/AstroPlayroom";
     private const long MaxAssetBytes = 2L * 1024 * 1024 * 1024;
 
     /// <summary>Version compiled into this launcher; compared with the release tag.</summary>
     public static string LauncherVersion => typeof(UpdateService).Assembly.GetName().Version!.ToString(3);
 
     private static readonly HttpClient Http = CreateClient();
+    private readonly HttpClient _http;
+
+    public UpdateService() : this(Http) { }
+    internal UpdateService(HttpClient http) => _http = http;
 
     private static HttpClient CreateClient()
     {
@@ -69,7 +74,18 @@ public sealed class UpdateService
             return null;
         }
 
-        var releases = await Http.GetFromJsonAsync<List<Release>>(ReleasesApi);
+        List<Release>? releases;
+        using (var response = await _http.GetAsync(ReleasesApi))
+        {
+            if (response.IsSuccessStatusCode)
+                releases = await response.Content.ReadFromJsonAsync<List<Release>>();
+            else
+            {
+                var fallback = await FetchLatestReleaseFromPageAsync();
+                if (fallback is null) response.EnsureSuccessStatusCode();
+                releases = fallback is null ? null : new List<Release> { fallback };
+            }
+        }
         if (releases is null)
         {
             return null;
@@ -107,6 +123,26 @@ public sealed class UpdateService
         return null;
     }
 
+    private async Task<Release?> FetchLatestReleaseFromPageAsync()
+    {
+        using var page = await _http.GetAsync(RepositoryUrl + "/releases/latest", HttpCompletionOption.ResponseHeadersRead);
+        var uri = page.RequestMessage?.RequestUri;
+        const string prefix = "/imnotsharingmyname/AstroPlayroom/releases/tag/";
+        if (!page.IsSuccessStatusCode || uri is null || uri.Host != "github.com" ||
+            !uri.AbsolutePath.StartsWith(prefix, StringComparison.Ordinal)) return null;
+        var tag = Uri.UnescapeDataString(uri.AbsolutePath[prefix.Length..]).Trim('/');
+        var version = tag.TrimStart('v', 'V');
+        if (!Version.TryParse(version, out _)) return null;
+        var name = $"AstroPlayroom-{version}-Linux-x64.tar.gz";
+        var url = $"{RepositoryUrl}/releases/download/{Uri.EscapeDataString(tag)}/{name}";
+        using var request = new HttpRequestMessage(HttpMethod.Head, url);
+        using var head = await _http.SendAsync(request);
+        if (!head.IsSuccessStatusCode || head.Content.Headers.ContentLength is not long size ||
+            size <= 0 || size >= MaxAssetBytes) return null;
+        return new Release { TagName = tag, Assets = new List<Asset> {
+            new Asset { Name = name, Url = url, Size = size } } };
+    }
+
     /// <summary>
     /// The Windows launcher accepts "astrohybrid*.zip". Linux also requires the
     /// package name to say Linux, in .tar.gz or .zip form.
@@ -139,7 +175,7 @@ public sealed class UpdateService
 
     internal static bool IsNewer(string candidate, string current)
     {
-        static int[] Parts(string value) => value
+        static int[] Parts(string value) => value.TrimStart('v', 'V')
             .Split('-', '+')[0]
             .Split('.')
             .Select(part => int.TryParse(part, out var number) ? number : 0)
@@ -172,7 +208,7 @@ public sealed class UpdateService
             temporary = Directory.CreateTempSubdirectory("astrohybrid-update-").FullName;
             var package = Path.Combine(temporary, "package");
             progress?.Invoke(0, "Starting download…");
-            using (var response = await Http.GetAsync(info.Asset.Url, HttpCompletionOption.ResponseHeadersRead))
+            using (var response = await _http.GetAsync(info.Asset.Url, HttpCompletionOption.ResponseHeadersRead))
             {
                 response.EnsureSuccessStatusCode();
                 var total = response.Content.Headers.ContentLength ?? info.Asset.Size;
@@ -262,7 +298,7 @@ public sealed class UpdateService
             }
 
             progress?.Invoke(1, "Installing…");
-            ReplaceLauncher(launcher, current);
+            ApplyPackage(Path.GetDirectoryName(launcher)!, current);
 
             progress?.Invoke(1, "Launcher update installed. Restart the launcher.");
 
@@ -311,5 +347,28 @@ public sealed class UpdateService
             try { File.Delete(staged); } catch { }
             try { File.Delete(backupStaged); } catch { }
         }
+    }
+
+    internal static void ApplyPackage(string packageRoot, string current)
+    {
+        var installRoot = Path.GetDirectoryName(current)!;
+        // Rename each staged dependency so an executing ELF/shared library is never opened for writing.
+        // Install the launcher last: its compiled version only advances after the package files are copied.
+        foreach (var source in Directory.GetFiles(packageRoot, "*", SearchOption.AllDirectories))
+        {
+            var relative = Path.GetRelativePath(packageRoot, source);
+            if (relative == "AstroHybrid") continue;
+            var destination = Path.Combine(installRoot, relative);
+            Directory.CreateDirectory(Path.GetDirectoryName(destination)!);
+            var staged = destination + "." + Guid.NewGuid().ToString("N") + ".tmp";
+            try
+            {
+                File.Copy(source, staged);
+                if (!OperatingSystem.IsWindows()) File.SetUnixFileMode(staged, File.GetUnixFileMode(source));
+                File.Move(staged, destination, overwrite: true);
+            }
+            finally { File.Delete(staged); }
+        }
+        ReplaceLauncher(Path.Combine(packageRoot, "AstroHybrid"), current);
     }
 }

@@ -15,10 +15,15 @@ on:
       version:
         description: "Package version string (e.g. 1.2.25)"
         required: false
-        default: "1.0.0"
+        default: "1.0.1"
+      native_run_id:
+        description: "Optional successful run of this repository whose unchanged native artifacts should be reused"
+        required: false
+        default: ""
 
 permissions:
   contents: write
+  actions: read
 
 jobs:
   regression-tests:
@@ -38,7 +43,7 @@ jobs:
           python3 -m unittest discover -s Tests -p 'test_linux*.py'
 
   build-anyps5:
-    if: ${{ !inputs.tests_only }}
+    if: ${{ !inputs.tests_only && inputs.native_run_id == '' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
@@ -93,7 +98,7 @@ jobs:
           path: dist/anyps5-setup/
 
   build-kyty-gpu:
-    if: ${{ !inputs.tests_only }}
+    if: ${{ !inputs.tests_only && inputs.native_run_id == '' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     steps:
@@ -154,7 +159,13 @@ jobs:
       - name: Publish self-contained Avalonia Linux GUI
         env:
           ASTROHYBRID_PACKAGE_VERSION: ${{ inputs.version }}
+          RELEASE_TAG: ${{ inputs.release_tag }}
         run: |
+          set -euo pipefail
+          if [[ -n "$RELEASE_TAG" && "${RELEASE_TAG#v}" != "$ASTROHYBRID_PACKAGE_VERSION" ]]; then
+            echo "Release tag and compiled package version must match" >&2
+            exit 1
+          fi
           chmod +x Tools/linux/*.sh
           Tools/linux/publish-gui.sh
           ls -lh dist/astrohybrid-gui/AstroHybrid
@@ -168,6 +179,7 @@ jobs:
 
   package-linux-x64:
     needs: [regression-tests, build-anyps5, build-kyty-gpu, build-gui]
+    if: ${{ !cancelled() && !inputs.tests_only && needs.regression-tests.result == 'success' && needs.build-gui.result == 'success' && (inputs.native_run_id != '' || (needs.build-anyps5.result == 'success' && needs.build-kyty-gpu.result == 'success')) }}
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -175,19 +187,29 @@ jobs:
         with:
           fetch-depth: 1
 
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+
       - uses: actions/download-artifact@v4
         with:
           name: linux-anyps5
+          run-id: ${{ inputs.native_run_id || github.run_id }}
+          github-token: ${{ github.token }}
           path: dist/stage/Build/anyps5-hybrid/core
 
       - uses: actions/download-artifact@v4
         with:
           name: linux-anyps5-setup
+          run-id: ${{ inputs.native_run_id || github.run_id }}
+          github-token: ${{ github.token }}
           path: dist/stage/Tools/AnyPS5
 
       - uses: actions/download-artifact@v4
         with:
           name: linux-kyty-gpu
+          run-id: ${{ inputs.native_run_id || github.run_id }}
+          github-token: ${{ github.token }}
           path: dist/stage/Build/kyty-gpu
 
       - uses: actions/download-artifact@v4
@@ -205,6 +227,7 @@ jobs:
           cp -a Tools/linux/. "$STAGE/Tools/linux/"
           cp -a Docs/LINUX.md "$STAGE/Docs/"
           cp -a recomplauncher.json "$STAGE/"
+          printf '%s\n' "$VER" > "$STAGE/release-version.txt"
           [ -f NOTICE ] && cp -a NOTICE "$STAGE/" || true
           [ -d licenses ] && cp -a licenses "$STAGE/" || true
           [ -d fonts ] && cp -a fonts "$STAGE/" || true
@@ -224,6 +247,8 @@ jobs:
           # Exercise the exact helper path used by the shipped launcher, without game files.
           test -f "$STAGE/Tools/AnyPS5/LICENSE"
           python3 -I "$STAGE/Tools/AnyPS5/tools/unwrap_self.py" --help
+
+          dotnet run --project Tests/AstroHybrid.LinuxUpdater.Tests -c Release -- --package "$STAGE"
 
           OUT="AstroPlayroom-${VER}-Linux-x64.tar.gz"
           tar -C "$STAGE" -czf "$OUT" .
@@ -245,4 +270,4 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ inputs.release_tag }}
         run: |
-          gh release upload "$TAG" "$ARCHIVE_NAME" --clobber
+          gh release upload "$TAG" "$ARCHIVE_NAME" "${ARCHIVE_NAME}.sha256" --clobber

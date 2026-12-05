@@ -104,7 +104,7 @@ namespace AstroHybrid.App.Services
                     var asset = FindLauncherAsset(release);
                     if (asset != null)
                     {
-                        var version = release.TagName.TrimStart('v');
+                        var version = release.TagName.TrimStart('v', 'V');
                         var updateInfo = new UpdateInfo
                         {
                             Version = version,
@@ -114,7 +114,9 @@ namespace AstroHybrid.App.Services
                             DownloadUrl = asset.BrowserDownloadUrl,
                             FileName = asset.Name,
                             FileSize = asset.Size,
-                            IsPrerelease = release.Prerelease
+                            IsPrerelease = release.Prerelease,
+                            Sha256 = asset.Digest?.StartsWith("sha256:", StringComparison.OrdinalIgnoreCase) == true
+                                ? asset.Digest.Substring(7) : ""
                         };
 
                         // Verify this version is newer than current
@@ -196,7 +198,10 @@ namespace AstroHybrid.App.Services
             try
             {
                 using var page = await _httpClient.GetAsync(GitHubRepoUrl + "/releases/latest", HttpCompletionOption.ResponseHeadersRead);
-                var finalUri = page.RequestMessage?.RequestUri?.AbsolutePath ?? "";
+                var uri = page.RequestMessage?.RequestUri;
+                if (uri == null || uri.Host != "github.com" ||
+                    !uri.AbsolutePath.StartsWith("/imnotsharingmyname/AstroPlayroom/releases/tag/", StringComparison.Ordinal)) return null;
+                var finalUri = uri.AbsolutePath;
                 var marker = "/releases/tag/";
                 var at = finalUri.IndexOf(marker, StringComparison.Ordinal);
                 if (!page.IsSuccessStatusCode || at < 0)
@@ -204,7 +209,8 @@ namespace AstroHybrid.App.Services
                 var tag = Uri.UnescapeDataString(finalUri.Substring(at + marker.Length)).Trim('/');
                 if (tag.Length == 0)
                     return null;
-                var version = tag.TrimStart('v');
+                var version = tag.TrimStart('v', 'V');
+                if (!Version.TryParse(version, out _)) return null;
                 var name = $"AstroPlayroom-{version}-Windows-x64.zip";
                 var url = $"{GitHubRepoUrl}/releases/download/{tag}/{name}";
                 long size = 0;
@@ -284,6 +290,9 @@ namespace AstroHybrid.App.Services
                 response.EnsureSuccessStatusCode();
 
                 var totalBytes = response.Content.Headers.ContentLength ?? -1L;
+                if (updateInfo.FileSize <= 0 || updateInfo.FileSize >= MaxUpdatePackageBytes ||
+                    (totalBytes >= 0 && totalBytes != updateInfo.FileSize))
+                    throw new InvalidDataException("Update package size does not match release metadata");
                 var buffer = new byte[8192];
                 var totalRead = 0L;
 
@@ -296,6 +305,8 @@ namespace AstroHybrid.App.Services
                 {
                     await fileStream.WriteAsync(buffer, 0, bytesRead);
                     totalRead += bytesRead;
+                    if (totalRead > updateInfo.FileSize)
+                        throw new InvalidDataException("Update package exceeded its advertised size");
 
                     if (totalBytes > 0)
                     {
@@ -309,6 +320,11 @@ namespace AstroHybrid.App.Services
                         progress?.Report((progressPercent, state.DownloadStatus));
                     }
                 }
+
+                if (totalRead != updateInfo.FileSize)
+                    throw new InvalidDataException("Incomplete update package");
+                // Close the writer before opening the package for checksum verification/extraction.
+                fileStream.Dispose();
 
                 state.DownloadProgress = 1.0;
                 state.DownloadStatus = $"Updating to {updateInfo.Version}... verifying download";
@@ -474,17 +490,10 @@ namespace AstroHybrid.App.Services
             return extractDir;
         }
 
-        private string? FindLauncherExe(string extractDir)
+        internal static string? FindLauncherExe(string extractDir)
         {
-            // Look for AstroHybrid.exe in the extracted package
-            var files = Directory.GetFiles(extractDir, "AstroHybrid.exe", SearchOption.AllDirectories);
-            if (files.Length > 0) return files[0];
-
-            // Also check for any .exe in root
-            files = Directory.GetFiles(extractDir, "*.exe", SearchOption.TopDirectoryOnly);
-            if (files.Length > 0) return files[0];
-
-            return null;
+            var launcher = Path.Combine(PackageRoot(extractDir), "AstroPlayroom.exe");
+            return File.Exists(launcher) ? launcher : null;
         }
 
         private async Task CopyUpdateFilesAsync(string extractDir)

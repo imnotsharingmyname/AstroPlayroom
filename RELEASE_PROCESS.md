@@ -1,5 +1,15 @@
 # AstroHybrid Launcher Release Process
 
+## AstroPlayroom v1.0.1 updater refresh
+
+For this fork, use repository `imnotsharingmyname/AstroPlayroom` explicitly in every `gh` command (the checkout also has an upstream remote). The older AstroHybrid examples below describe the upstream process.
+
+- Windows: `AstroPlayroom-1.0.1-Windows-x64.zip` and its `.sha256` sidecar. Rebuild `AstroHybrid.App` with MSBuild in Release configuration; `Tools/release/make_release.ps1 -Version 1.0.1` verifies that the executable is stamped `1.0.1.0` before packaging it.
+- Linux: `AstroPlayroom-1.0.1-Linux-x64.tar.gz` and its `.sha256` sidecar. Dispatch `build-linux.yml` with `version=1.0.1` and `release_tag=v1.0.1`. Optional `native_run_id` reuses unchanged native artifacts from a successful run in this repository while rebuilding the GUI and running regressions. Leave it empty when native sources change.
+- Keep the existing tag and version when replacing assets. Both updaters treat `1.0.1` and `1.0.1.0` as equal. Both fall back from API errors, including 403/429, to this repository's latest-release page and verify the canonical platform asset using HEAD.
+- Windows copies the prepared update after the launcher closes. Linux stages and renames package dependencies and runtime files, replacing the executable last. Restart the launcher to run the new build. Files absent from the package, including user settings, are preserved.
+- Download the published assets and verify SHA256 against both local archives and published sidecars. Remove an incorrectly named `1.0.0` Linux asset only after verifying the corrected download. Do not move the tag or bump the version.
+
 This document describes how to prepare and publish a new launcher release that works with the automatic update system.
 
 ## Overview

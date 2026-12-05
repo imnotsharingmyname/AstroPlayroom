@@ -10,6 +10,11 @@ param(
 )
 $ErrorActionPreference = 'Stop'
 $root = Split-Path (Split-Path $PSScriptRoot -Parent) -Parent
+$launcher = Join-Path $root 'AstroHybrid.App\bin\Release\AstroPlayroom.exe'
+$compiledVersion = [Reflection.AssemblyName]::GetAssemblyName($launcher).Version
+if ($compiledVersion.ToString(3) -ne $Version -or $compiledVersion.Revision -ne 0) {
+    throw "Launcher is $compiledVersion but package version is $Version; rebuild with the correct AssemblyVersion first"
+}
 $name = "AstroPlayroom-$Version"
 $stage = Join-Path $Out $name
 if (Test-Path $stage) { Remove-Item -Recurse -Force $stage }
@@ -43,6 +48,7 @@ foreach ($node in $redirects) {
 Copy-Item (Join-Path $root 'Run-AstroHybrid.bat') $stage
 # RecompLauncher reads it from the top of the zip, next to AstroHybrid.exe.
 Copy-Item (Join-Path $root 'recomplauncher.json') $stage
+Set-Content -LiteralPath (Join-Path $stage 'release-version.txt') -Value $Version -Encoding ASCII
 $noticePath = Join-Path $root 'NOTICE'
 if (Test-Path $noticePath) { Copy-Item $noticePath $stage }
 $zstdLicense = Join-Path $root 'licenses\ZstdSharp.license.txt'
