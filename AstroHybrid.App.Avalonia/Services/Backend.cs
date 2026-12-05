@@ -350,6 +350,11 @@ public sealed class Backend
             arguments.Add("--env");
             arguments.Add("ASTROHYBRID_GAME_SPEED");
             arguments.Add("1");
+            // ASTRO's PLAYROOM 01.905.000 keeps its frame-rate block (f64 60.0, f32 1/60, u64 16666) at this guest
+            // address; the renderer checks those values before writing and leaves the switch off otherwise.
+            arguments.Add("--env");
+            arguments.Add("ASTROHYBRID_GAME_STEP_ADDR");
+            arguments.Add("0x2b21278");
             if (settings.GameSpeedPercent is > 0 and < 100)
             {
                 arguments.Add("--env");

@@ -10,7 +10,18 @@ namespace AstroHybrid.App.Tests
     {
         private readonly string _root = Path.Combine(Path.GetTempPath(), "astrohybrid-fg-" + Guid.NewGuid().ToString("N"));
 
-        [Theory]
+        [Fact]
+        public void PlayroomLaunchesAtNativeResolutionWhateverTheSavedUpscaler()
+        {
+            var settings = new AppSettings { Fps = 5, Upscale = 1, FrameGenMode = 4, FsrFrameGen = true };
+            var env = new LauncherService(_root).BuildEnvironmentVariables(settings, null, "NVIDIA");
+            Assert.False(env.ContainsKey("ASTROHYBRID_DLSS"));
+            Assert.False(env.ContainsKey("ASTROHYBRID_FSR"));
+            Assert.NotEqual("1", env.TryGetValue("ASTROHYBRID_DLSSG", out var dlssg) ? dlssg : "0");
+            Assert.NotEqual("1", env.TryGetValue("ASTROHYBRID_FSRFG", out var fsrfg) ? fsrfg : "0");
+        }
+
+        [Theory(Skip = "ASTRO's PLAYROOM launches without upscalers or frame generation until the renderer recognises its TAA pass and camera")]
         [InlineData(null)]
         [InlineData("sl.interposer.dll")]
         [InlineData("sl.common.dll")]
@@ -32,7 +43,7 @@ namespace AstroHybrid.App.Tests
             Assert.False(env.ContainsKey("ASTROHYBRID_DLSSG_TARGET"));
         }
 
-        [Theory]
+        [Theory(Skip = "ASTRO's PLAYROOM launches without upscalers or frame generation until the renderer recognises its TAA pass and camera")]
         [InlineData(4, 4, "30", "3", null)]
         [InlineData(1, 5, "72", "1", "144")]
         [InlineData(2, 0, "unlimited", "1", null)]

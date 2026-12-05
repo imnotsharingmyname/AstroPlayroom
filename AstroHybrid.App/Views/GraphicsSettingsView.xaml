@@ -50,7 +50,8 @@
 
                         <TextBlock Grid.Row="1" Style="{StaticResource BodyTextStyle}" Text="Upscaling" VerticalAlignment="Center" Width="150"/>
                         <ComboBox Grid.Row="1" Grid.Column="1" Margin="0,0,0,10"
-                                  ItemsSource="{Binding UpscaleLabels}" SelectedIndex="{Binding UpscaleIndex}"
+                                  ItemsSource="{Binding UpscaleLabels}" SelectedIndex="{Binding UpscaleIndex}" IsEnabled="False"
+                                  ToolTip="Not available for ASTRO's PLAYROOM yet"
                                   Style="{StaticResource ModernComboBoxStyle}" HorizontalAlignment="Left" Width="400"/>
 
                         <TextBlock Grid.Row="2" Style="{StaticResource BodyTextStyle}" Text="Frame Generation" VerticalAlignment="Center" Width="150"/>

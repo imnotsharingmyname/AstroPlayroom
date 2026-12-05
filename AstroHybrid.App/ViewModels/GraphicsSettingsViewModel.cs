@@ -482,7 +482,10 @@ namespace AstroHybrid.App.ViewModels
         // the other frame generator, so not together with NVIDIA frame generation.
         public bool IsFsrFrameGenInstalled => Services.LauncherService.FsrFrameGenRuntimeAvailable(_mainViewModel.RootDirectory);
 
-        public bool IsFsrFrameGenAvailable => IsFsrFrameGenInstalled && _mainViewModel.Settings.FrameGenMode == 0;
+        // ASTRO's PLAYROOM: upscalers and frame generation need the game's TAA pass, motion vectors and camera,
+        // which the renderer only recognises for Astro Bot so far; the options stay off until that is done.
+        public const string PlayroomUpscaleNote = "DLSS, DLAA, FSR, XeSS and frame generation are not available for ASTRO's PLAYROOM yet: the game runs at native resolution with its own anti-aliasing.";
+        public bool IsFsrFrameGenAvailable => false;
 
         public bool FsrFrameGen
         {
@@ -540,9 +543,9 @@ namespace AstroHybrid.App.ViewModels
 
         public bool ShowDlssQuality => _mainViewModel.Settings.Upscale == 1 && HasDlss;
 
-        public bool ShowFrameGen => _mainViewModel.HardwareInfo?.SupportsFrameGeneration == true;
-        public bool ShowFrameGenUnavailable => !ShowFrameGen;
-        public string FrameGenUnavailableNote => "NVIDIA frame generation needs an RTX 40 or newer card, so it is not offered on this graphics card."
+        public bool ShowFrameGen => false;
+        public bool ShowFrameGenUnavailable => true;
+        public string FrameGenUnavailableNote => PlayroomUpscaleNote
             + (IsFsrFrameGenInstalled ? " AMD FSR frame generation (below) works on this card." : "");
 
         // What will actually run with the current choices, in plain words.
@@ -625,7 +628,7 @@ namespace AstroHybrid.App.ViewModels
         }
 
         // Computed properties for UI state
-        public bool IsFrameGenAvailable => _mainViewModel.HardwareInfo?.SupportsFrameGeneration == true && _mainViewModel.Settings.Upscale == 1;
+        public bool IsFrameGenAvailable => false;
 
         public bool IsFrameGenTargetEnabled => _mainViewModel.Settings.FrameGenMode != 0;
 

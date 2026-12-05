@@ -444,6 +444,12 @@ namespace AstroHybrid.App.Services
 
         internal Dictionary<string, string> BuildEnvironmentVariables(AppSettings settings, string? selectedGpuName, string? selectedGpuVendor)
         {
+            // ASTRO's PLAYROOM: the upscalers and frame generation are tied to Astro Bot's TAA pass and camera in the
+            // renderer, so they would do nothing here. Launch at native resolution (this copy only; the saved file keeps
+            // the user's choices for when Playroom support lands).
+            settings.Upscale = 0;
+            settings.FrameGenMode = 0;
+            settings.FsrFrameGen = false;
             // Astro Bot (2024) BC7 controller-prompt atlas is not applied to ASTRO's PLAYROOM until Playroom's textures are mapped.
             var env = new Dictionary<string, string>();
 
