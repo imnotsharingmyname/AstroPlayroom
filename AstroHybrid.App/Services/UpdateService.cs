@@ -168,12 +168,66 @@ namespace AstroHybrid.App.Services
 
         private async Task<List<GitHubRelease>> FetchReleasesAsync()
         {
-            var json = await _httpClient.GetStringAsync(GitHubApiUrl);
-            var releases = JsonSerializer.Deserialize<List<GitHubRelease>>(json, new JsonSerializerOptions
+            using (var response = await _httpClient.GetAsync(GitHubApiUrl))
             {
-                PropertyNameCaseInsensitive = true
-            });
-            return releases ?? new List<GitHubRelease>();
+                if (response.IsSuccessStatusCode)
+                {
+                    var json = await response.Content.ReadAsStringAsync();
+                    var releases = JsonSerializer.Deserialize<List<GitHubRelease>>(json, new JsonSerializerOptions
+                    {
+                        PropertyNameCaseInsensitive = true
+                    });
+                    return releases ?? new List<GitHubRelease>();
+                }
+                // GitHub's API allows 60 anonymous requests an hour per address; past that (403/429), or when the
+                // API is down, the release pages still answer. Fall back to them instead of reporting no update.
+                var fallback = await FetchLatestReleaseFromPageAsync();
+                if (fallback != null)
+                    return new List<GitHubRelease> { fallback };
+                response.EnsureSuccessStatusCode();
+                return new List<GitHubRelease>();
+            }
+        }
+
+        // The latest published release from github.com/<repo>/releases/latest (redirects to .../tag/<tag>), not the
+        // rate-limited API. The Windows package follows the release naming: AstroPlayroom-<version>-Windows-x64.zip.
+        private async Task<GitHubRelease?> FetchLatestReleaseFromPageAsync()
+        {
+            try
+            {
+                using var page = await _httpClient.GetAsync(GitHubRepoUrl + "/releases/latest", HttpCompletionOption.ResponseHeadersRead);
+                var finalUri = page.RequestMessage?.RequestUri?.AbsolutePath ?? "";
+                var marker = "/releases/tag/";
+                var at = finalUri.IndexOf(marker, StringComparison.Ordinal);
+                if (!page.IsSuccessStatusCode || at < 0)
+                    return null;
+                var tag = Uri.UnescapeDataString(finalUri.Substring(at + marker.Length)).Trim('/');
+                if (tag.Length == 0)
+                    return null;
+                var version = tag.TrimStart('v');
+                var name = $"AstroPlayroom-{version}-Windows-x64.zip";
+                var url = $"{GitHubRepoUrl}/releases/download/{tag}/{name}";
+                long size = 0;
+                using (var head = await _httpClient.SendAsync(new HttpRequestMessage(HttpMethod.Head, url)))
+                {
+                    if (!head.IsSuccessStatusCode)
+                        return null;
+                    size = head.Content.Headers.ContentLength ?? 0;
+                }
+                return new GitHubRelease
+                {
+                    TagName = tag,
+                    Name = $"AstroPlayroom {version}",
+                    Body = "",
+                    PublishedAt = DateTime.UtcNow,
+                    Prerelease = false,
+                    Assets = new List<GitHubAsset> { new GitHubAsset { Name = name, BrowserDownloadUrl = url, Size = size } }
+                };
+            }
+            catch
+            {
+                return null;
+            }
         }
 
         private GitHubAsset? FindLauncherAsset(GitHubRelease release)
